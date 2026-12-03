@@ -9,7 +9,7 @@ import {
   redirectUri,
   routeMessage,
   toolResultText,
-} from "./site/chat.js";
+} from "./chat.js";
 
 const tools = [
   "assignments",
@@ -96,7 +96,7 @@ test("sse and json-rpc tool text is passed through", () => {
 
 test("the published site has no secrets or quiz content", () => {
   const files = ["index.html", "harness.js", "harness.css", "chat.js"].map((name) =>
-    fs.readFileSync(new URL(`./site/${name}`, import.meta.url), "utf8"),
+    fs.readFileSync(new URL(`./${name}`, import.meta.url), "utf8"),
   );
   const joined = files.join("\n");
   for (const name of tools) assert.match(joined, new RegExp(name));
