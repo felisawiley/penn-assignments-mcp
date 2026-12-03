@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://assignment-mcp-04kl.onrender.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'">
+  <title>Belay</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=EB+Garamond:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="harness.css">
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-inner">
+      <div class="brand-row">
+        <svg class="mark" viewBox="0 0 64 64" role="img" aria-label="Belay">
+          <rect width="64" height="64" rx="18" fill="#1B2A41" stroke="#E08D56" stroke-width="1.5"/>
+          <path transform="translate(11 15) scale(1.75)" d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z" fill="none" stroke="#E08D56" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="brand-copy">
+          <h1>Belay</h1>
+          <p class="tagline">Your classes, secured. Nothing slips.</p>
+        </div>
+        <div class="auth">
+          <button type="button" id="signin">Sign in</button>
+          <button type="button" id="signout" hidden>Sign out</button>
+        </div>
+      </div>
+      <p class="chip-label">Status</p>
+      <ul class="chips">
+        <li class="chip on-track">On track</li>
+        <li class="chip next-up">Next up</li>
+        <li class="chip due-soon">Due soon</li>
+        <li class="chip later">Later</li>
+      </ul>
+    </div>
+  </header>
+  <div class="wrap">
+    <section class="card">
+      <p class="lede">Public chat for the read-only Canvas tools. The week runs Monday through Sunday. On Render that timezone is America/New_York.</p>
+      <p class="label">Server</p>
+      <p class="mono"><a href="https://assignment-mcp-04kl.onrender.com/mcp">https://assignment-mcp-04kl.onrender.com/mcp</a></p>
+      <p class="label">Tools</p>
+      <p class="mono">assignments, due_this_week, academic_week, priorities, canvas, user_status.</p>
+      <p id="status">Not signed in. Coursework requires sign-in. Guests get unauthorized.</p>
+      <div class="suggestions">
+        <button type="button" data-ask="What's due this week?">What's due this week?</button>
+        <button type="button" data-ask="Is the week heavy?">Is the week heavy?</button>
+        <button type="button" data-ask="What should I do first?">What should I do first?</button>
+        <button type="button" data-ask="Who is teaching?">Who is teaching?</button>
+        <button type="button" data-ask="Who am I signed in as?">Who am I?</button>
+      </div>
+      <main id="log" aria-live="polite"></main>
+      <form id="composer">
+        <label for="msg">Ask</label>
+        <textarea id="msg" rows="2" required placeholder="What's due this week?"></textarea>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </div>
+  <footer class="site-footer">
+    <p>In climbing, a belay is the line that catches you before you fall, and it runs through a harness. This is the same job for school: it hooks into Canvas, tracks every class and deadline, and flags what is about to slip.</p>
+  </footer>
+  <script type="module" src="harness.js"></script>
+</body>
+</html>
