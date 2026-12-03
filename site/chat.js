@@ -1,0 +1,156 @@
+// Pure routing and MCP response parsing for the public harness.
+// The page calls the live server. It does not invent coursework.
+
+export const MCP_HTTP = "https://assignment-mcp-04kl.onrender.com/mcp";
+export const ISSUER = "https://assignment-mcp-04kl.onrender.com";
+export const PROTOCOL = "2025-03-26";
+
+export const OUTSIDE_MARKER = "Pass that answer back as outside";
+
+export const CLARIFY_TEXT = [
+  "This chat only answers by calling the server. It does not invent due dates.",
+  "",
+  "assignments — published assignments, earliest due date first, plus the module and links that sit with them. Name a course to limit it.",
+  "due_this_week — assignments due this Monday–Sunday week.",
+  "academic_week — this week, next week, and where the load is heavy.",
+  "priorities — open work ranked six ways. Without outside, it says to ask what else is fixed this week before anyone turns the list into a plan.",
+  "canvas — active courses, instructors, up to ten modules each, and the two latest announcements.",
+  "user_status — guest, or the signed-in email.",
+].join("\n");
+
+const NOT_A_DEPT = new Set([
+  "call", "room", "page", "year", "week", "item", "file", "from", "with",
+  "your", "this", "that", "have", "what", "when", "hour", "hours", "time",
+  "date", "days", "next", "last", "read", "open", "plan", "life", "due",
+  "the", "and", "for", "all", "not", "but", "can", "how", "who", "its",
+  "our", "are", "was", "has", "had", "oct", "nov", "dec", "jan", "feb",
+  "mar", "apr", "may", "jun", "jul", "aug", "sep", "quiz",
+]);
+
+export function courseOf(text) {
+  const glued = text.match(/\b([A-Za-z]{2,5})(\d{4}[A-Za-z]?)\b/);
+  if (glued && !NOT_A_DEPT.has(glued[1].toLowerCase())) {
+    return `${glued[1].toUpperCase()} ${glued[2].toUpperCase()}`;
+  }
+  const split = text.match(/\b([A-Za-z]{2,5})\s*[-\s]\s*(\d{3,4}[A-Za-z]?)\b/);
+  if (!split) return null;
+  const dept = split[1].toLowerCase();
+  const num = split[2];
+  if (NOT_A_DEPT.has(dept)) return null;
+  if (/^20\d\d/.test(num)) return null;
+  return `${split[1].toUpperCase()} ${num.toUpperCase()}`;
+}
+
+function norm(text) {
+  return text.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function asksSomethingElse(text) {
+  return (
+    /\b(who am i|user status|signed in)\b/.test(text) ||
+    /\b(heavy|next week|academic week|announcement|announced|instructor|teaching|professor)\b/.test(text) ||
+    /\b(due|assignment|assignments|grade|grades|priority|priorities|gpa)\b/.test(text) ||
+    /\b(modules?|canvas)\b/.test(text)
+  );
+}
+
+export function routeMessage(text, state = {}) {
+  const raw = String(text || "").trim();
+  const t = norm(raw);
+  if (!t) return { clarify: true };
+
+  if (state.pendingOutside && !asksSomethingElse(t)) {
+    const looksLikeQuestion = /^(what|who|how|why|when|where)\b/.test(t) || t.endsWith("?");
+    if (!looksLikeQuestion) {
+      return { tool: "priorities", args: { outside: raw }, pendingOutside: false };
+    }
+  }
+
+  if (/\b(who am i|user status|am i signed in|signed in as)\b/.test(t) || t === "status") {
+    return { tool: "user_status", args: {}, pendingOutside: false };
+  }
+
+  if (
+    /\b(heavy|workload)\b/.test(t) ||
+    /\bnext week\b/.test(t) ||
+    /\bacademic week\b/.test(t) ||
+    /\bcoming up\b/.test(t) ||
+    /\bwhat(?:'s| is) coming\b/.test(t) ||
+    /\bweek after\b/.test(t)
+  ) {
+    return { tool: "academic_week", args: {}, pendingOutside: false };
+  }
+
+  if (/\b(have a life|outside class|outside of class|plan my week|make a plan|schedule my week)\b/.test(t)) {
+    return { tool: "priorities", args: {}, pendingOutside: false };
+  }
+
+  if (
+    /\b(what should i do first|what to do first|do first|most points|worth the most|how long|my grade|grades|gpa)\b/.test(t) ||
+    /\bpriorit/.test(t)
+  ) {
+    return { tool: "priorities", args: {}, pendingOutside: false };
+  }
+
+  const course = courseOf(raw);
+  const teaching = /\b(who(?:'s| is)? teaching|instructor|professor|announcement|announcements|announced)\b/.test(t);
+  if (teaching || (/\bmodules?\b/.test(t) && !course)) {
+    return { tool: "canvas", args: {}, pendingOutside: false };
+  }
+
+  const aboutWork = /\b(assignment|assignments|assigned|submit|turn in|reading|module|file|syllabus)\b/.test(t);
+  if (course && (aboutWork || /\b(in|for|class|course)\b/.test(t))) {
+    return { tool: "assignments", args: { course }, pendingOutside: false };
+  }
+
+  if (/^(?:assignments?)\b/.test(t) || /\bwhat(?:'s| is) assigned\b/.test(t) || /\ball assignments\b/.test(t)) {
+    return {
+      tool: "assignments",
+      args: course ? { course } : {},
+      pendingOutside: false,
+    };
+  }
+
+  if (/\bdue\b/.test(t) || /\bthis week\b/.test(t) || /\bwhat should i work on\b/.test(t)) {
+    if (course) return { tool: "assignments", args: { course }, pendingOutside: false };
+    return { tool: "due_this_week", args: {}, pendingOutside: false };
+  }
+
+  if (course) return { tool: "assignments", args: { course }, pendingOutside: false };
+  return { clarify: true };
+}
+
+export function redirectUri(href) {
+  const url = new URL(href);
+  url.search = "";
+  url.hash = "";
+  url.pathname = url.pathname.replace(/index\.html$/, "");
+  if (!url.pathname.endsWith("/")) url.pathname += "/";
+  return url.toString();
+}
+
+export function parseRpc(text) {
+  const trimmed = String(text || "").trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("{")) return JSON.parse(trimmed);
+  let last = null;
+  for (const line of trimmed.split(/\r?\n/)) {
+    if (!line.startsWith("data:")) continue;
+    const payload = line.slice(5).trim();
+    if (!payload || payload === "[DONE]") continue;
+    last = JSON.parse(payload);
+  }
+  return last;
+}
+
+export function toolResultText(rpc) {
+  if (!rpc) return "The server returned an empty response.";
+  if (rpc.error) return rpc.error.message || "The server returned an error.";
+  const content = rpc.result && rpc.result.content;
+  if (!Array.isArray(content)) return "The server returned no text.";
+  const text = content
+    .filter((part) => part && part.type === "text" && typeof part.text === "string")
+    .map((part) => part.text)
+    .join("\n");
+  return text || "The server returned no text.";
+}

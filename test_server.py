@@ -286,5 +286,88 @@ class IdentityTest(unittest.TestCase):
         self.assertIsNone(server._canvas_access("sub", "anyone@upenn.edu"))
 
 
+def _header_map(message):
+    return {k.decode().lower(): v.decode() for k, v in message["headers"]}
+
+
+def _run_asgi(app, method, path, headers):
+    import asyncio
+
+    messages = []
+
+    async def receive():
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        messages.append(message)
+
+    scope = {
+        "type": "http",
+        "http_version": "1.1",
+        "method": method,
+        "path": path,
+        "raw_path": path.encode(),
+        "query_string": b"",
+        "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+        "scheme": "https",
+        "server": ("test", 443),
+        "client": ("127.0.0.1", 1234),
+    }
+    asyncio.run(app(scope, receive, send))
+    return messages
+
+
+class PagesCorsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = server.build_app()
+
+    def test_only_the_pages_origin_is_allowed(self):
+        self.assertTrue(server.pages_origin_allowed("https://felisawiley.github.io"))
+        self.assertFalse(server.pages_origin_allowed("https://felisawiley.github.io.evil.com"))
+        self.assertFalse(server.pages_origin_allowed("http://felisawiley.github.io"))
+        self.assertFalse(server.pages_origin_allowed("https://evil.github.io"))
+        self.assertFalse(server.pages_origin_allowed(""))
+
+    def test_pages_preflight_can_call_mcp(self):
+        messages = _run_asgi(
+            self.app,
+            "OPTIONS",
+            "/mcp",
+            {
+                "origin": "https://felisawiley.github.io",
+                "access-control-request-method": "POST",
+                "access-control-request-headers": "authorization, content-type, mcp-session-id",
+            },
+        )
+        self.assertEqual(messages[0]["status"], 204)
+        headers = _header_map(messages[0])
+        self.assertEqual(headers["access-control-allow-origin"], "https://felisawiley.github.io")
+        self.assertIn("mcp-session-id", headers["access-control-allow-headers"])
+        self.assertIn("mcp-session-id", headers["access-control-expose-headers"])
+
+    def test_pages_can_read_the_unauthorized_challenge(self):
+        messages = _run_asgi(
+            self.app,
+            "POST",
+            "/mcp",
+            {
+                "origin": "https://felisawiley.github.io",
+                "content-type": "application/json",
+            },
+        )
+        self.assertEqual(messages[0]["status"], 401)
+        headers = _header_map(messages[0])
+        self.assertEqual(headers["access-control-allow-origin"], "https://felisawiley.github.io")
+        self.assertIn("www-authenticate", headers["access-control-expose-headers"])
+        self.assertEqual(messages[1]["body"], b'{"error":"unauthorized"}')
+
+    def test_a_client_with_no_origin_is_unchanged(self):
+        messages = _run_asgi(self.app, "POST", "/mcp", {"content-type": "application/json"})
+        self.assertEqual(messages[0]["status"], 401)
+        headers = _header_map(messages[0])
+        self.assertNotIn("access-control-allow-origin", headers)
+
+
 if __name__ == "__main__":
     unittest.main()

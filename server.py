@@ -897,8 +897,87 @@ class RequireAuthChallenge:
         await self.app(scope, receive, send)
 
 
+# The public harness is a page on GitHub Pages. Origin has no path.
+PAGES_ORIGIN = "https://felisawiley.github.io"
+_CORS_REQUEST_HEADERS = (
+    "authorization, content-type, accept, mcp-session-id, mcp-protocol-version"
+)
+
+
+def pages_origin_allowed(origin: str) -> bool:
+    """True only for the GitHub Pages site that hosts the chat harness."""
+    return origin == PAGES_ORIGIN
+
+
+def _cors_headers(origin: str, requested: str) -> list[tuple[bytes, bytes]]:
+    allow = (
+        requested
+        if requested and re.fullmatch(r"[A-Za-z0-9-, ]{1,400}", requested)
+        else _CORS_REQUEST_HEADERS
+    )
+    return [
+        (b"access-control-allow-origin", origin.encode("ascii")),
+        (b"access-control-allow-methods", b"GET, POST, DELETE, OPTIONS"),
+        (b"access-control-allow-headers", allow.encode("ascii")),
+        (b"access-control-expose-headers", b"mcp-session-id, www-authenticate"),
+        (b"access-control-max-age", b"600"),
+        (b"vary", b"Origin"),
+    ]
+
+
+class BrowserCors:
+    """Let the Pages harness read responses, including the 401 challenge.
+
+    Server-side clients such as claude.ai send no Origin and are unchanged.
+    The browser still needs a real sign-in; this only makes the HTTP status
+    and the MCP session id visible to that one origin.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") != "http":
+            await self.app(scope, receive, send)
+            return
+        origin = ""
+        requested = ""
+        for key, value in scope.get("headers") or []:
+            name = key.decode("latin-1").lower()
+            if name == "origin":
+                origin = value.decode("latin-1")
+            elif name == "access-control-request-headers":
+                requested = value.decode("latin-1")
+        if not pages_origin_allowed(origin):
+            await self.app(scope, receive, send)
+            return
+        if scope.get("method") == "OPTIONS":
+            await send({
+                "type": "http.response.start",
+                "status": 204,
+                "headers": _cors_headers(origin, requested) + [(b"content-length", b"0")],
+            })
+            await send({"type": "http.response.body", "body": b""})
+            return
+
+        async def send_cors(message):
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers") or [])
+                have = {item[0].decode("latin-1").lower() for item in headers}
+                for item in _cors_headers(origin, requested):
+                    if item[0].decode("latin-1") not in have:
+                        headers.append(item)
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, receive, send_cors)
+
+
+def build_app():
+    return BrowserCors(RequireAuthChallenge(mcp.streamable_http_app()))
+
+
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(RequireAuthChallenge(mcp.streamable_http_app()),
-                host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
+    uvicorn.run(build_app(), host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))

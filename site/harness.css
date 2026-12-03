@@ -1,0 +1,119 @@
+body {
+  margin: 0 auto;
+  max-width: 40rem;
+  padding: 1.25rem 1rem 2.5rem;
+  background: #fbf7ee;
+  color: #1c1c1c;
+  font-family: Georgia, serif;
+  line-height: 1.45;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-family: system-ui, sans-serif;
+  font-size: 1.35rem;
+  color: #1e4d2b;
+}
+
+header p,
+#status {
+  margin: 0.35rem 0;
+}
+
+a {
+  color: #1e4d2b;
+}
+
+#status {
+  font-family: system-ui, sans-serif;
+  font-size: 0.92rem;
+}
+
+button {
+  font-family: system-ui, sans-serif;
+  font-size: 0.92rem;
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+}
+
+#signin,
+#composer button[type="submit"] {
+  border: 0;
+  background: #1e4d2b;
+  color: #fff;
+}
+
+#signout,
+.suggestions button {
+  border: 1px solid #1e4d2b;
+  background: #fff;
+  color: #1e4d2b;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.8rem 0;
+}
+
+#log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 8rem;
+}
+
+article {
+  margin: 0;
+}
+
+article p {
+  margin: 0;
+}
+
+.you .body {
+  font-weight: 700;
+}
+
+.tool {
+  font-family: system-ui, sans-serif;
+  font-size: 0.78rem;
+  color: #1e4d2b;
+  margin-bottom: 0.15rem;
+}
+
+.body {
+  white-space: pre-wrap;
+}
+
+#composer {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  align-items: flex-end;
+}
+
+#composer label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+textarea {
+  flex: 1;
+  font: inherit;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #1e4d2b;
+  border-radius: 8px;
+  background: #fffef9;
+  resize: vertical;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

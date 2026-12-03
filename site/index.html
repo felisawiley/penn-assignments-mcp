@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://assignment-mcp-04kl.onrender.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'">
+  <title>assignment-mcp</title>
+  <link rel="stylesheet" href="harness.css">
+</head>
+<body>
+  <header>
+    <h1>assignment-mcp</h1>
+    <p>Public chat for the read-only Canvas tools. The week runs Monday through Sunday. On Render that timezone is America/New_York.</p>
+    <p>Server: <a href="https://assignment-mcp-04kl.onrender.com/mcp">https://assignment-mcp-04kl.onrender.com/mcp</a></p>
+    <p>Tools: assignments, due_this_week, academic_week, priorities, canvas, user_status.</p>
+    <p id="status">Not signed in. Coursework requires sign-in. Guests get unauthorized.</p>
+    <button type="button" id="signin">Sign in</button>
+    <button type="button" id="signout" hidden>Sign out</button>
+  </header>
+  <div class="suggestions">
+    <button type="button" data-ask="What's due this week?">What's due this week?</button>
+    <button type="button" data-ask="Is the week heavy?">Is the week heavy?</button>
+    <button type="button" data-ask="What should I do first?">What should I do first?</button>
+    <button type="button" data-ask="Who is teaching?">Who is teaching?</button>
+    <button type="button" data-ask="Who am I signed in as?">Who am I?</button>
+  </div>
+  <main id="log" aria-live="polite"></main>
+  <form id="composer">
+    <label for="msg">Ask</label>
+    <textarea id="msg" rows="2" required placeholder="What's due this week?"></textarea>
+    <button type="submit">Send</button>
+  </form>
+  <script type="module" src="harness.js"></script>
+</body>
+</html>
