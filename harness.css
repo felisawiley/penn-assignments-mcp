@@ -55,6 +55,12 @@ h1 {
   color: var(--chalk);
 }
 
+.title-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
 .belay-word {
   cursor: help;
   display: inline-block;
@@ -62,19 +68,28 @@ h1 {
 
 .belay-bar {
   display: none;
-  margin: 0.55rem 0 0;
+  position: absolute;
+  left: calc(100% + 0.75rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: max-content;
+  max-width: min(34rem, 46vw);
+  margin: 0;
   padding: 0.55rem 0.85rem;
   background: var(--chalk);
   color: var(--navy);
   border-radius: 28px;
   font-family: "EB Garamond", Georgia, serif;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 400;
   line-height: 1.35;
+  pointer-events: none;
 }
 
 .belay-word:hover + .belay-bar,
-.belay-word:focus + .belay-bar {
+.belay-word:focus + .belay-bar,
+.belay-word:focus-visible + .belay-bar {
   display: block;
 }
 
