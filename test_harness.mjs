@@ -8,6 +8,7 @@ import {
   formatAnswer,
   parseRpc,
   redirectUri,
+  isAskedQuestion,
   routeMessage,
   toolResultText,
 } from "./chat.js";
@@ -283,6 +284,20 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     formatAnswer("canvas", "You're a guest. This coursework isn't a shared commons — sign in to see it."),
     "You're a guest. This coursework isn't a shared commons — sign in to see it.",
   );
+});
+
+test("an asked suggestion drops out and the others stay", () => {
+  const options = [
+    { ask: "What's due this week?", label: "What's due this week?" },
+    { ask: "Is the week heavy?", label: "Is the week heavy?" },
+    { ask: "Who am I signed in as?", label: "Who am I?" },
+  ];
+  assert.equal(isAskedQuestion(options[0], "What's due this week?"), true);
+  assert.equal(isAskedQuestion(options[0], "  what's due this week  "), true);
+  assert.equal(isAskedQuestion(options[1], "What's due this week?"), false);
+  assert.equal(isAskedQuestion(options[2], "Who am I?"), true);
+  const left = options.filter((option) => !isAskedQuestion(option, "What's due this week?"));
+  assert.deepEqual(left.map((option) => option.label), ["Is the week heavy?", "Who am I?"]);
 });
 
 test("the published site has no secrets or quiz content", () => {

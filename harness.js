@@ -7,6 +7,7 @@ import {
   formatAnswer,
   parseRpc,
   redirectUri,
+  isAskedQuestion,
   routeMessage,
   toolResultText,
 } from "./chat.js";
@@ -15,6 +16,7 @@ const SESSION_KEY = "assignment-mcp.session";
 const OAUTH_KEY = "assignment-mcp.oauth";
 const CALL_TIMEOUT_MS = 70000;
 
+const suggestions = document.querySelector(".suggestions");
 const log = document.querySelector("#log");
 const form = document.querySelector("#composer");
 const box = document.querySelector("#msg");
@@ -312,9 +314,18 @@ function toolLabel(route) {
   return bits.join(" · ");
 }
 
+function hideAsked(text) {
+  if (!suggestions) return;
+  for (const button of suggestions.querySelectorAll("[data-ask]")) {
+    if (isAskedQuestion({ ask: button.dataset.ask, label: button.textContent }, text)) button.hidden = true;
+  }
+  if (!suggestions.querySelector("[data-ask]:not([hidden])")) suggestions.hidden = true;
+}
+
 async function ask(text) {
   const raw = text.trim();
   if (!raw || busy) return;
+  hideAsked(raw);
   setBusy(true);
   append("you", raw);
   const route = routeMessage(raw, { pendingOutside });

@@ -45,6 +45,16 @@ function norm(text) {
   return text.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+export function questionKey(text) {
+  return norm(String(text || "").replace(/[?!.]+/g, ""));
+}
+
+export function isAskedQuestion(option, text) {
+  const key = questionKey(text);
+  if (!key) return false;
+  return questionKey(option.ask) === key || questionKey(option.label) === key;
+}
+
 function asksSomethingElse(text) {
   return (
     /\b(who am i|user status|signed in)\b/.test(text) ||
