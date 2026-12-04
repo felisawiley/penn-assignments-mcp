@@ -212,9 +212,20 @@ function dueItems(text) {
   return items;
 }
 
-function shortDueLine(item) {
-  const status = item.status ? ` [${item.status}]` : "";
-  return `${item.number}: ${item.name} — due ${item.due}${status}`;
+function weekHierarchy(items) {
+  const missing = [];
+  const due = [];
+  const submitted = [];
+  for (const item of items) {
+    if (/\bmissing\b/.test(item.status)) missing.push(`${item.number}: ${item.name} — due ${item.due}`);
+    else if (/\b(submitted|graded|pending review|excused)\b/.test(item.status)) submitted.push(`${item.number}: ${item.name}`);
+    else due.push(`${item.number}: ${item.name} — due ${item.due}`);
+  }
+  const sections = [];
+  if (missing.length) sections.push(["Missing:", ...missing].join("\n"));
+  if (due.length) sections.push(["Due:", ...due].join("\n"));
+  if (submitted.length) sections.push(["Submitted:", ...submitted].join("\n"));
+  return sections.join("\n\n");
 }
 
 function heavyWeekLine(item) {
@@ -267,7 +278,7 @@ export function formatAnswer(tool, text, question = "") {
   if (tool === "due_this_week") {
     const items = dueItems(raw);
     if (!items.length) return /Nothing due/i.test(raw) ? "No." : raw;
-    return items.map(shortDueLine).join("\n");
+    return weekHierarchy(items);
   }
   if (tool === "academic_week") {
     const items = dueItems(thisWeekText(raw));
