@@ -159,16 +159,29 @@ function leaveUnchanged(text) {
   return /guest|sign in to see|unauthorized|belongs to|signed in as/i.test(trimmed) && !/taught by/.test(trimmed);
 }
 
-function taughtLine(name, term, teacher) {
-  const number = name.match(/\b(\d{3,4})\b/);
-  let title = name.trim().replace(/^(?:[A-Za-z]{2,5}_)*[A-Za-z]{2,5}[\s-]*\d{3,4}(?:-\d{1,3})?\s+/, "");
-  if (term) {
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    title = title.replace(new RegExp(`^${escaped}\\s+`), "");
+function classCode(name) {
+  for (const match of String(name).matchAll(/\b(\d{4})\b/g)) {
+    if (!/^(?:19|20)\d{2}$/.test(match[1])) return match[1];
   }
-  title = title.replace(/^\d{5,6}\s+/, "").trim();
-  const head = [number ? number[1] : "", title].filter(Boolean).join(" ");
-  return `${head} taught by: ${teacher}`;
+  return "";
+}
+
+function taughtLine(name, term, teacher) {
+  const code = classCode(name);
+  if (!code) return "";
+  let title = String(name).trim();
+  title = title.replace(
+    new RegExp(`^(?:[A-Za-z]{2,5}_)*[A-Za-z]{2,5}[\\s-]+${code}(?:-\\d{1,3})?\\s+`),
+    "",
+  );
+  title = title.replace(new RegExp(`^${code}(?:-\\d{1,3})?\\s+`), "");
+  if (term) {
+    const escaped = term.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (escaped) title = title.replace(new RegExp(escaped, "gi"), " ");
+  }
+  title = title.replace(/\b(?:19|20)\d{2}(?:\d{2})?\b/g, " ");
+  title = title.replace(/\s+/g, " ").replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g, "").trim();
+  return `${code}${title ? ` ${title}` : ""} taught by: ${teacher}`;
 }
 
 function classBlocks(text) {
@@ -190,7 +203,8 @@ function courseLines(text) {
     if (!first) continue;
     const taught = first.match(/^(.+?)\s*(?:\[([^\]]*)\]\s*)?[—–-]\s*taught by:?\s*(.+)$/i);
     if (!taught) continue;
-    lines.push(taughtLine(taught[1].trim(), (taught[2] || "").trim(), taught[3].trim()));
+    const line = taughtLine(taught[1].trim(), (taught[2] || "").trim(), taught[3].trim());
+    if (line) lines.push(line);
   }
   return lines;
 }
@@ -324,6 +338,7 @@ export function formatAnswer(tool, text, question = "") {
     if (wantsLists) return raw;
     const lines = courseLines(raw);
     if (lines.length) return lines.join("\n");
+    if (/\btaught by\b/i.test(raw)) return "No.";
     return classBlocks(raw).join("\n");
   }
   if (tool === "due_this_week") {
