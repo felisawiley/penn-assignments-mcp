@@ -45,6 +45,16 @@ function norm(text) {
   return text.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+export function questionKey(text) {
+  return norm(String(text || "").replace(/[?!.]+/g, ""));
+}
+
+export function isAskedQuestion(option, text) {
+  const key = questionKey(text);
+  if (!key) return false;
+  return questionKey(option.ask) === key || questionKey(option.label) === key;
+}
+
 function asksSomethingElse(text) {
   return (
     /\b(who am i|user status|signed in)\b/.test(text) ||
@@ -141,6 +151,233 @@ export function parseRpc(text) {
     last = JSON.parse(payload);
   }
   return last;
+}
+
+function leaveUnchanged(text) {
+  const trimmed = String(text || "").trim();
+  if (!trimmed) return true;
+  return /guest|sign in to see|unauthorized|belongs to|signed in as/i.test(trimmed) && !/taught by/.test(trimmed);
+}
+
+function classCode(name) {
+  for (const match of String(name).matchAll(/\b(\d{4})\b/g)) {
+    if (!/^(?:19|20)\d{2}$/.test(match[1])) return match[1];
+  }
+  return "";
+}
+
+function taughtLine(name, term, teacher) {
+  const code = classCode(name);
+  if (!code) return "";
+  let title = String(name).trim();
+  title = title.replace(
+    new RegExp(`^(?:[A-Za-z]{2,5}_)*[A-Za-z]{2,5}[\\s-]+${code}(?:-\\d{1,3})?\\s+`),
+    "",
+  );
+  title = title.replace(new RegExp(`^${code}(?:-\\d{1,3})?\\s+`), "");
+  if (term) {
+    const escaped = term.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (escaped) title = title.replace(new RegExp(escaped, "gi"), " ");
+  }
+  title = title.replace(/\b(?:19|20)\d{2}(?:\d{2})?\b/g, " ");
+  title = title.replace(/\s+/g, " ").replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g, "").trim();
+  return `${code}${title ? ` ${title}` : ""} taught by ${teacher}`;
+}
+
+function classBlocks(text) {
+  return String(text)
+    .split(/\n\s*\n/)
+    .map((block) =>
+      block
+        .replace(/\n[ \t]*Modules:[\s\S]*$/i, "")
+        .replace(/\n[ \t]*Recent announcements:[\s\S]*$/i, "")
+        .trim(),
+    )
+    .filter((block) => block && !/^modules?:/i.test(block) && !/^recent announcements:/i.test(block));
+}
+
+function courseLines(text) {
+  const lines = [];
+  for (const block of classBlocks(text)) {
+    const first = block.split("\n").map((line) => line.trim()).find(Boolean);
+    if (!first) continue;
+    const taught = first.match(/^(.+?)\s*(?:\[([^\]]*)\]\s*)?[—–-]\s*taught by:?\s*(.+)$/i);
+    if (!taught) continue;
+    const line = taughtLine(taught[1].trim(), (taught[2] || "").trim(), taught[3].trim());
+    if (line) lines.push(line);
+  }
+  return lines;
+}
+
+const STATUS_NOTE = "(?:submitted|graded|pending review|excused|missing|late)";
+
+function courseNumber(course) {
+  const match = course.match(/\b(\d{3,4})\b/);
+  return match ? match[1] : course;
+}
+
+function dueItems(text) {
+  const items = [];
+  const statusRe = new RegExp(`^${STATUS_NOTE}(?:, ${STATUS_NOTE})*$`);
+  const lines = String(text || "").replace(/\u00a0/g, " ").replace(/\r/g, "").split("\n");
+  for (const line of lines) {
+    const match = line.match(/^\s*[-*•]\s+\[([^\]]+)\]\s+(.+)$/);
+    if (!match) continue;
+    const rest = match[2];
+    const dueAt = rest.toLowerCase().lastIndexOf(" due ");
+    if (dueAt === -1) continue;
+    const name = rest.slice(0, dueAt).replace(/\s*[—–―−-]+\s*$/u, "").trim();
+    const after = rest.slice(dueAt + 5).trim();
+    const [when, ...extras] = after.split(" · ");
+    const due = when.replace(/\s*\([^)]*pts\)\s*$/i, "").trim();
+    const status = extras.map((part) => part.trim()).filter((part) => statusRe.test(part)).join(", ");
+    if (!name || !due) continue;
+    items.push({
+      course: match[1].trim(),
+      number: courseNumber(match[1].trim()),
+      name,
+      due,
+      status,
+    });
+  }
+  return items;
+}
+
+function weekHierarchy(items) {
+  const missing = [];
+  const due = [];
+  const submitted = [];
+  for (const item of items) {
+    if (/\bmissing\b/.test(item.status)) missing.push(`${item.number}: ${item.name} — due ${item.due}`);
+    else if (/\b(submitted|graded|pending review|excused)\b/.test(item.status)) submitted.push(`${item.number}: ${item.name}`);
+    else due.push(`${item.number}: ${item.name} — due ${item.due}`);
+  }
+  const sections = [];
+  if (missing.length) sections.push(["Missing:", ...missing].join("\n"));
+  if (due.length) sections.push(["Due:", ...due].join("\n"));
+  if (submitted.length) sections.push(["Submitted:", ...submitted].join("\n"));
+  return sections.join("\n\n");
+}
+
+const WEEKDAY_NAMES = {
+  Mon: "Monday",
+  Tue: "Tuesday",
+  Wed: "Wednesday",
+  Thu: "Thursday",
+  Fri: "Friday",
+  Sat: "Saturday",
+  Sun: "Sunday",
+};
+
+function dueStamp(due) {
+  const match = String(due).match(/([A-Za-z]{3})\s+([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{1,2}):(\d{2})\s*([AP]M)/i);
+  if (!match) return null;
+  const weekday = match[1][0].toUpperCase() + match[1].slice(1).toLowerCase();
+  const month = match[2][0].toUpperCase() + match[2].slice(1).toLowerCase();
+  const day = match[3];
+  const hour = match[4];
+  const minute = match[5];
+  const ampm = match[6].toUpperCase();
+  return {
+    key: `${weekday} ${month} ${Number(day)}`,
+    heading: `${WEEKDAY_NAMES[weekday] || weekday}, ${month} ${dayOrdinal(day)}`,
+    clock: `${Number(hour)}:${minute}${ampm[0].toLowerCase()}`,
+  };
+}
+
+function heavyByDay(items) {
+  const groups = [];
+  const seen = new Map();
+  const loose = [];
+  for (const item of items) {
+    const stamp = dueStamp(item.due);
+    if (!stamp) {
+      loose.push(`${item.number}: ${item.name} due ${item.due}`);
+      continue;
+    }
+    let group = seen.get(stamp.key);
+    if (!group) {
+      group = { heading: stamp.heading, lines: [] };
+      seen.set(stamp.key, group);
+      groups.push(group);
+    }
+    group.lines.push(`${item.number}: ${item.name} due @ ${stamp.clock}`);
+  }
+  const parts = ["Yes you have:"];
+  for (const group of groups) {
+    const count = group.lines.length;
+    parts.push("", `${group.heading} — ${count} due`, ...group.lines);
+  }
+  if (loose.length) parts.push("", ...loose);
+  return parts.join("\n");
+}
+
+function dayOrdinal(day) {
+  const n = Number(day);
+  const teen = n % 100;
+  if (teen >= 11 && teen <= 13) return `${n}th`;
+  if (n % 10 === 1) return `${n}st`;
+  if (n % 10 === 2) return `${n}nd`;
+  if (n % 10 === 3) return `${n}rd`;
+  return `${n}th`;
+}
+
+function firstLine(item) {
+  const name = item.name || item.number;
+  const match = String(item.due).match(/([A-Za-z]{3})\s+([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{1,2}:\d{2})\s*([AP]M)/i);
+  const when = match
+    ? `${match[1][0].toUpperCase() + match[1].slice(1, 3).toLowerCase()} ${match[2][0].toUpperCase() + match[2].slice(1, 3).toLowerCase()} ${Number(match[3])}, ${match[4]} ${match[5].toUpperCase()}`
+    : item.due;
+  return `for ${item.number}, do ${name} because it's due the sooner (${when})`;
+}
+
+function thisWeekText(text) {
+  const start = text.search(/This week \(/);
+  if (start === -1) return text;
+  const next = text.slice(start).search(/\nComing next week/);
+  return next === -1 ? text.slice(start) : text.slice(start, start + next);
+}
+
+function soonestText(text) {
+  const start = text.search(/Due soonest/);
+  if (start === -1) return "";
+  const rest = text.slice(start);
+  const end = rest.search(/\nMost points still open:/);
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+export function formatAnswer(tool, text, question = "") {
+  const raw = String(text || "");
+  if (leaveUnchanged(raw)) return raw;
+  if (tool === "canvas") {
+    const wantsLists = /\b(modules?|announcements?|announced)\b/i.test(question)
+      && !/\b(teaching|instructor|professor)\b/i.test(question);
+    if (wantsLists) return raw;
+    const lines = courseLines(raw);
+    if (lines.length) return lines.join("\n");
+    if (/\btaught by\b/i.test(raw)) return "No.";
+    return classBlocks(raw).join("\n");
+  }
+  if (tool === "due_this_week") {
+    const items = dueItems(raw);
+    if (!items.length) return /Nothing due/i.test(raw) ? "No." : raw;
+    return weekHierarchy(items);
+  }
+  if (tool === "academic_week") {
+    const items = dueItems(thisWeekText(raw));
+    if (!items.length) return "No.";
+    return heavyByDay(items);
+  }
+  if (tool === "priorities") {
+    const section = soonestText(raw);
+    const items = dueItems(section);
+    if (items.length) return firstLine(items[0]);
+    const anywhere = dueItems(raw);
+    if (anywhere.length) return firstLine(anywhere[0]);
+    if (/Nothing open/i.test(raw)) return "Nothing is still open.";
+    return raw;
+  }
+  return raw;
 }
 
 export function toolResultText(rpc) {

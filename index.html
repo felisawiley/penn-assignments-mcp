@@ -6,8 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://assignment-mcp-04kl.onrender.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'">
   <title>Belay</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=EB+Garamond:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="harness.css">
+  <link rel="stylesheet" href="harness.css?v=10">
 </head>
 <body>
   <header class="mast">
@@ -18,37 +19,60 @@
           <path transform="translate(11 15) scale(1.75)" d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z" fill="none" stroke="#E08D56" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div class="brand-copy">
-          <h1>Belay</h1>
+          <div class="title-line">
+            <h1 class="belay-word" tabindex="0">Belay</h1>
+            <p class="belay-bar" role="tooltip">be•lay /be'lā/ - noun. the line that catches you before you fall; verb. to secure a rope through a harness so nothing slips.</p>
+          </div>
           <p class="tagline">Your classes, secured. Nothing slips.</p>
         </div>
         <div class="auth">
           <button type="button" id="signin">Sign in</button>
-          <button type="button" id="signout" hidden>Sign out</button>
+          <button type="button" id="signout" hidden title="Sign out">Signed in</button>
         </div>
       </div>
-      <p class="chip-label">Status</p>
-      <ul class="chips">
-        <li class="chip on-track">On track</li>
-        <li class="chip next-up">Next up</li>
-        <li class="chip due-soon">Due soon</li>
-        <li class="chip later">Later</li>
-      </ul>
     </div>
   </header>
   <div class="wrap">
     <section class="card">
-      <p class="lede">Public chat for the read-only Canvas tools. The week runs Monday through Sunday. On Render that timezone is America/New_York.</p>
-      <p class="label">Server</p>
-      <p class="mono"><a href="https://assignment-mcp-04kl.onrender.com/mcp">https://assignment-mcp-04kl.onrender.com/mcp</a></p>
-      <p class="label">Tools</p>
-      <p class="mono">assignments, due_this_week, academic_week, priorities, canvas, user_status.</p>
-      <p id="status">Not signed in. Coursework requires sign-in. Guests get unauthorized.</p>
+      <p class="lede">Belay: your classes, secured. Ask what's due, what's next, or what's about to slip across your Canvas courses. Read-only, so it never changes anything.</p>
+      <div class="server-row">
+        <div class="server-copy">
+          <p class="label">Server</p>
+          <p class="mono"><a href="https://assignment-mcp-04kl.onrender.com/mcp">https://assignment-mcp-04kl.onrender.com/mcp</a></p>
+        </div>
+        <div class="tools-menu">
+        <div class="tools-control">
+          <svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.2 1.8 21h20.4L12 3.2z" fill="none" stroke="#E08D56" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M12 9.2v5.2" stroke="#E08D56" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="12" cy="17.4" r="0.9" fill="#E08D56"/>
+          </svg>
+          <select id="tools" aria-label="Tools" aria-describedby="tools-desc">
+            <option value="" selected>Tools</option>
+            <option>assignments</option>
+            <option>due_this_week</option>
+            <option>academic_week</option>
+            <option>priorities</option>
+            <option>canvas</option>
+            <option>user_status</option>
+          </select>
+          <div class="tools-desc" id="tools-desc">
+            <p><span>assignments</span> published assignments, earliest due date first, plus the module and links that sit with them. Name a course to limit it.</p>
+            <p><span>due_this_week</span> assignments due this Monday–Sunday week.</p>
+            <p><span>academic_week</span> this week, next week, and where the load is heavy.</p>
+            <p><span>priorities</span> open work ranked six ways. Without outside, it says to ask what else is fixed this week before anyone turns the list into a plan.</p>
+            <p><span>canvas</span> active courses, instructors, up to ten modules each, and the two latest announcements.</p>
+            <p><span>user_status</span> guest, or the signed-in email.</p>
+          </div>
+        </div>
+        </div>
+      </div>
+      <p class="label">Sample Prompts</p>
       <div class="suggestions">
         <button type="button" data-ask="What's due this week?">What's due this week?</button>
         <button type="button" data-ask="Is the week heavy?">Is the week heavy?</button>
         <button type="button" data-ask="What should I do first?">What should I do first?</button>
-        <button type="button" data-ask="Who is teaching?">Who is teaching?</button>
-        <button type="button" data-ask="Who am I signed in as?">Who am I?</button>
+        <button type="button" data-ask="Who is teaching this semester?">Who is teaching this semester?</button>
       </div>
       <main id="log" aria-live="polite"></main>
       <form id="composer">
@@ -58,9 +82,6 @@
       </form>
     </section>
   </div>
-  <footer class="site-footer">
-    <p>In climbing, a belay is the line that catches you before you fall, and it runs through a harness. This is the same job for school: it hooks into Canvas, tracks every class and deadline, and flags what is about to slip.</p>
-  </footer>
-  <script type="module" src="harness.js"></script>
+  <script type="module" src="harness.js?v=11"></script>
 </body>
 </html>

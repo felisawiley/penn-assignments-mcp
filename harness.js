@@ -4,11 +4,12 @@ import {
   MCP_HTTP,
   OUTSIDE_MARKER,
   PROTOCOL,
+  formatAnswer,
   parseRpc,
   redirectUri,
   routeMessage,
   toolResultText,
-} from "./chat.js";
+} from "./chat.js?v=11";
 
 const SESSION_KEY = "assignment-mcp.session";
 const OAUTH_KEY = "assignment-mcp.oauth";
@@ -17,7 +18,6 @@ const CALL_TIMEOUT_MS = 70000;
 const log = document.querySelector("#log");
 const form = document.querySelector("#composer");
 const box = document.querySelector("#msg");
-const status = document.querySelector("#status");
 const signIn = document.querySelector("#signin");
 const signOut = document.querySelector("#signout");
 
@@ -55,11 +55,6 @@ function paintStatus() {
   const saved = savedSession();
   signOut.hidden = !saved;
   signIn.hidden = Boolean(saved);
-  if (!saved) {
-    status.textContent = "Not signed in. Coursework requires sign-in. Guests get unauthorized.";
-  } else if (status.textContent.startsWith("Not signed in")) {
-    status.textContent = "Signed in.";
-  }
 }
 
 function append(role, text, extra) {
@@ -161,7 +156,6 @@ async function finishSignIn(params) {
   const token = await response.json();
   storeToken(token);
   paintStatus();
-  await ask("Who am I signed in as?");
 }
 
 function storeToken(token) {
@@ -328,9 +322,8 @@ async function ask(text) {
     const token = await accessToken();
     const reply = await callTool(route.tool, route.args, token);
     waiting.remove();
-    append("server", reply, toolLabel(route));
+    append("server", formatAnswer(route.tool, reply, raw), toolLabel(route));
     pendingOutside = route.tool === "priorities" && reply.includes(OUTSIDE_MARKER);
-    if (route.tool === "user_status") status.textContent = reply;
   } catch (error) {
     waiting.remove();
     pendingOutside = false;
