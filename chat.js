@@ -201,6 +201,23 @@ function heavyWeekLine(item) {
   return `${item.number}: ${item.name} due ${item.due}`;
 }
 
+function dayOrdinal(day) {
+  const n = Number(day);
+  const teen = n % 100;
+  if (teen >= 11 && teen <= 13) return `${n}th`;
+  if (n % 10 === 1) return `${n}st`;
+  if (n % 10 === 2) return `${n}nd`;
+  if (n % 10 === 3) return `${n}rd`;
+  return `${n}th`;
+}
+
+function firstLine(item) {
+  const match = item.due.match(/^([A-Za-z]{3}) ([A-Za-z]{3}) (\d{1,2}), (\d{1,2}:\d{2} [AP]M)$/);
+  if (!match) return `do ${item.number} first because it is due soonest (${item.due})`;
+  const [, weekday, month, day, time] = match;
+  return `For ${month} ${dayOrdinal(day)}, do ${item.number} first because it is due soonest (${weekday} ${month} ${Number(day)}, ${time})`;
+}
+
 function thisWeekText(text) {
   const start = text.search(/This week \(/);
   if (start === -1) return text;
@@ -236,7 +253,7 @@ export function formatAnswer(tool, text) {
   if (tool === "priorities") {
     const items = dueItems(soonestText(raw));
     if (!items.length) return "No.";
-    return `${shortDueLine(items[0])}, first because it is due soonest`;
+    return firstLine(items[0]);
   }
   return raw;
 }
