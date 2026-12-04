@@ -342,6 +342,8 @@ test("an asked suggestion drops out and the others stay", () => {
   assert.ok(page.indexOf('id="log"') < page.indexOf('class="suggestions"'));
   assert.ok(page.indexOf('class="suggestions"') < page.indexOf('id="composer"'));
   assert.equal(page.includes("Who am I?"), false);
+  const harness = fs.readFileSync(new URL("./harness.js", import.meta.url), "utf8");
+  assert.equal(harness.includes("Who am I"), false);
 });
 
 test("the published site has no secrets or quiz content", () => {

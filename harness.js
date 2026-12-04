@@ -10,7 +10,7 @@ import {
   isAskedQuestion,
   routeMessage,
   toolResultText,
-} from "./chat.js?v=6";
+} from "./chat.js?v=7";
 
 const SESSION_KEY = "assignment-mcp.session";
 const OAUTH_KEY = "assignment-mcp.oauth";
@@ -165,7 +165,6 @@ async function finishSignIn(params) {
   const token = await response.json();
   storeToken(token);
   paintStatus();
-  await ask("Who am I signed in as?");
 }
 
 function storeToken(token) {
