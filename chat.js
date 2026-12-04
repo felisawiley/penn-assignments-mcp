@@ -316,10 +316,11 @@ function dayOrdinal(day) {
 }
 
 function firstLine(item) {
+  const title = item.name ? `${item.number}: ${item.name}` : item.number;
   const match = item.due.match(/^([A-Za-z]{3}) ([A-Za-z]{3}) (\d{1,2}), (\d{1,2}:\d{2} [AP]M)$/);
-  if (!match) return `do ${item.number} first because it is due soonest (${item.due})`;
+  if (!match) return `do ${title} first because it is due soonest (${item.due})`;
   const [, weekday, month, day, time] = match;
-  return `For ${month} ${dayOrdinal(day)}, do ${item.number} first because it is due soonest (${weekday} ${month} ${Number(day)}, ${time})`;
+  return `For ${month} ${dayOrdinal(day)}, do ${title} first because it is due soonest (${weekday} ${month} ${Number(day)}, ${time})`;
 }
 
 function thisWeekText(text) {

@@ -286,14 +286,14 @@ test("canvas, the week, and what is first stay short and use only the tool text"
   ].join("\n");
   assert.equal(
     formatAnswer("priorities", first),
-    "For Dec 13th, do 7000 first because it is due soonest (Sun Dec 13, 11:59 PM)",
+    "For Dec 13th, do 7000: Reading response first because it is due soonest (Sun Dec 13, 11:59 PM)",
   );
   assert.equal(
     formatAnswer(
       "priorities",
       "Due soonest (same day: more points first):\n- [BAN_EAS-5450-001 202630] Memo — due Tue Jan 20, 8:30 AM (10 pts)\n  https://canvas.upenn.edu/courses/1/assignments/2",
     ),
-    "For Jan 20th, do 5450 first because it is due soonest (Tue Jan 20, 8:30 AM)",
+    "For Jan 20th, do 5450: Memo first because it is due soonest (Tue Jan 20, 8:30 AM)",
   );
   for (const [due, ordinal] of [
     ["Thu Jan 1, 9:00 AM", "1st"],
@@ -306,7 +306,7 @@ test("canvas, the week, and what is first stay short and use only the tool text"
   ]) {
     assert.equal(
       formatAnswer("priorities", `Due soonest:\n- [CIS 7000] Work — due ${due}`),
-      `For Jan ${ordinal}, do 7000 first because it is due soonest (${due})`,
+      `For Jan ${ordinal}, do 7000: Work first because it is due soonest (${due})`,
     );
   }
   assert.equal(
