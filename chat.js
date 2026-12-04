@@ -181,7 +181,7 @@ function taughtLine(name, term, teacher) {
   }
   title = title.replace(/\b(?:19|20)\d{2}(?:\d{2})?\b/g, " ");
   title = title.replace(/\s+/g, " ").replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g, "").trim();
-  return `${code}${title ? ` ${title}` : ""} taught by: ${teacher}`;
+  return `${code}${title ? ` ${title}` : ""} taught by ${teacher}`;
 }
 
 function classBlocks(text) {

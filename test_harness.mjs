@@ -44,6 +44,7 @@ test("routes questions to the tool the README describes", () => {
   assert.deepEqual(routeMessage("Is the week heavy?").tool, "academic_week");
   assert.equal(routeMessage("What's coming next week?").tool, "academic_week");
   assert.equal(routeMessage("Who is teaching?").tool, "canvas");
+  assert.equal(routeMessage("Who is teaching this semester?").tool, "canvas");
   assert.equal(routeMessage("What was just announced?").tool, "canvas");
   assert.equal(routeMessage("Who am I signed in as?").tool, "user_status");
   assert.deepEqual(routeMessage("What's assigned in CIS 7000?"), {
@@ -150,12 +151,12 @@ test("canvas, the week, and what is first stay short and use only the tool text"
   assert.equal(
     taught,
     [
-      "7000 Health, Health Systems and Technology taught by: Kevin Johnson",
-      "5460 EENT II (Babin) taught by: Jeffrey Babin, Ashley Dailey, Alex Zhao",
-      "7000 Computationally Assisted Metacognition taught by: Jeremie Lumbroso",
-      "5930 Computer Systems taught by: Thomas Farmer",
-      "5450 Engineering Entrepreneurship I taught by: Jeffrey Babin, Leslie Broudo, Tom Cassel, Ashley Dailey, Brian Halak",
-      "5430 Human Systems Engineering taught by: James Won",
+      "7000 Health, Health Systems and Technology taught by Kevin Johnson",
+      "5460 EENT II (Babin) taught by Jeffrey Babin, Ashley Dailey, Alex Zhao",
+      "7000 Computationally Assisted Metacognition taught by Jeremie Lumbroso",
+      "5930 Computer Systems taught by Thomas Farmer",
+      "5450 Engineering Entrepreneurship I taught by Jeffrey Babin, Leslie Broudo, Tom Cassel, Ashley Dailey, Brian Halak",
+      "5430 Human Systems Engineering taught by James Won",
     ].join("\n"),
   );
   assert.doesNotMatch(taught, /Module|announcement|Welcome|Studio|Workshop|2026|202630/);
@@ -168,7 +169,7 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     "  - Hello class",
   ].join("\n");
   const classes = formatAnswer("canvas", withModules, "Who is teaching?");
-  assert.equal(classes, "5460 EENT II taught by: Jeffrey Babin, Ashley Dailey, Alex Zhao");
+  assert.equal(classes, "5460 EENT II taught by Jeffrey Babin, Ashley Dailey, Alex Zhao");
   assert.doesNotMatch(classes, /Week|Modules|published|Hello/);
   assert.match(formatAnswer("canvas", withModules, "What modules are posted?"), /Week 1/);
 

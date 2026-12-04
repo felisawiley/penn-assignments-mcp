@@ -10,7 +10,7 @@ import {
   isAskedQuestion,
   routeMessage,
   toolResultText,
-} from "./chat.js?v=7";
+} from "./chat.js?v=8";
 
 const SESSION_KEY = "assignment-mcp.session";
 const OAUTH_KEY = "assignment-mcp.oauth";
