@@ -204,6 +204,15 @@ button,
   cursor: pointer;
 }
 
+#tools option {
+  color: var(--teal);
+  background: var(--chalk);
+}
+
+#tools option[value=""] {
+  color: var(--navy);
+}
+
 .tools-desc {
   display: none;
   position: absolute;
@@ -232,7 +241,9 @@ button,
 .tools-desc span {
   font-family: "DM Mono", ui-monospace, monospace;
   font-size: 0.78rem;
+  font-weight: 500;
   letter-spacing: 0.02em;
+  color: var(--teal);
 }
 
 a {
