@@ -10,7 +10,7 @@ import {
   isAskedQuestion,
   routeMessage,
   toolResultText,
-} from "./chat.js?v=8";
+} from "./chat.js?v=9";
 
 const SESSION_KEY = "assignment-mcp.session";
 const OAUTH_KEY = "assignment-mcp.oauth";
@@ -21,7 +21,6 @@ const log = document.querySelector("#log");
 const form = document.querySelector("#composer");
 const ASKED_KEY = "assignment-mcp.asked";
 const box = document.querySelector("#msg");
-const status = document.querySelector("#status");
 const signIn = document.querySelector("#signin");
 const signOut = document.querySelector("#signout");
 
@@ -59,11 +58,6 @@ function paintStatus() {
   const saved = savedSession();
   signOut.hidden = !saved;
   signIn.hidden = Boolean(saved);
-  if (!saved) {
-    status.textContent = "Not signed in. Coursework requires sign-in. Guests get unauthorized.";
-  } else if (status.textContent.startsWith("Not signed in")) {
-    status.textContent = "Signed in.";
-  }
 }
 
 function append(role, text, extra) {
@@ -353,7 +347,6 @@ async function ask(text) {
     waiting.remove();
     append("server", formatAnswer(route.tool, reply, raw), toolLabel(route));
     pendingOutside = route.tool === "priorities" && reply.includes(OUTSIDE_MARKER);
-    if (route.tool === "user_status") status.textContent = reply;
   } catch (error) {
     waiting.remove();
     pendingOutside = false;

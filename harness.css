@@ -107,8 +107,7 @@ h1 {
 .label,
 .mono,
 .tool,
-button,
-#status {
+button {
   font-family: "DM Mono", ui-monospace, monospace;
 }
 
@@ -251,12 +250,6 @@ a {
   color: var(--navy);
 }
 
-#status {
-  margin: 1rem 0 0;
-  font-size: 0.82rem;
-  color: var(--navy);
-}
-
 button {
   font-size: 0.78rem;
   letter-spacing: 0.04em;
@@ -266,6 +259,7 @@ button {
 }
 
 #signin,
+#signout,
 #composer button[type="submit"] {
   border: 0;
   background: var(--gold);
@@ -273,7 +267,6 @@ button {
   font-weight: 500;
 }
 
-#signout,
 .suggestions button {
   border: 1px solid var(--grey);
   background: transparent;
