@@ -143,12 +143,36 @@ button,
   line-height: 1.4;
 }
 
+.server-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-top: 0.85rem;
+}
+
+.server-copy {
+  min-width: 0;
+}
+
+.server-row .label {
+  margin-top: 0;
+}
+
+.server-copy .mono {
+  overflow-wrap: anywhere;
+}
+
+.tools-menu {
+  flex: none;
+  margin-left: auto;
+}
+
 .tools-control {
   position: relative;
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  margin-top: 0.25rem;
 }
 
 .alert-icon {
@@ -162,13 +186,21 @@ button,
 }
 
 #tools {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 4.35rem;
   font-family: "DM Mono", ui-monospace, monospace;
   font-size: 0.82rem;
   color: var(--navy);
-  background: var(--chalk);
+  background-color: var(--chalk);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.2 6 6.2 11 1.2' fill='none' stroke='%231B2A41' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.32rem center;
+  background-size: 0.5rem 0.34rem;
   border: 1px solid var(--grey);
   border-radius: 999px;
-  padding: 0.45rem 0.9rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.55rem;
   cursor: pointer;
 }
 
@@ -186,7 +218,8 @@ button,
   position: absolute;
   z-index: 3;
   top: calc(100% + 0.45rem);
-  left: 0;
+  right: 0;
+  left: auto;
   width: min(34rem, 78vw);
   padding: 0.85rem 1rem;
   background: var(--card);
