@@ -161,12 +161,26 @@ function taughtLine(name, term, teacher) {
   return `${head} taught by: ${teacher}`;
 }
 
+function classBlocks(text) {
+  return String(text)
+    .split(/\n\s*\n/)
+    .map((block) =>
+      block
+        .replace(/\n[ \t]*Modules:[\s\S]*$/i, "")
+        .replace(/\n[ \t]*Recent announcements:[\s\S]*$/i, "")
+        .trim(),
+    )
+    .filter((block) => block && !/^modules?:/i.test(block) && !/^recent announcements:/i.test(block));
+}
+
 function courseLines(text) {
   const lines = [];
-  const re = /^(.+?) \[([^\]]+)\] — taught by (.+)$/gm;
-  let match;
-  while ((match = re.exec(text))) {
-    lines.push(taughtLine(match[1].trim(), match[2].trim(), match[3].trim()));
+  for (const block of classBlocks(text)) {
+    const first = block.split("\n").map((line) => line.trim()).find(Boolean);
+    if (!first) continue;
+    const taught = first.match(/^(.+?)\s*(?:\[([^\]]*)\]\s*)?[—–-]\s*taught by:?\s*(.+)$/i);
+    if (!taught) continue;
+    lines.push(taughtLine(taught[1].trim(), (taught[2] || "").trim(), taught[3].trim()));
   }
   return lines;
 }
@@ -239,12 +253,16 @@ function soonestText(text) {
   return end === -1 ? rest : rest.slice(0, end);
 }
 
-export function formatAnswer(tool, text) {
+export function formatAnswer(tool, text, question = "") {
   const raw = String(text || "");
   if (leaveUnchanged(raw)) return raw;
   if (tool === "canvas") {
+    const wantsLists = /\b(modules?|announcements?|announced)\b/i.test(question)
+      && !/\b(teaching|instructor|professor)\b/i.test(question);
+    if (wantsLists) return raw;
     const lines = courseLines(raw);
-    return lines.length ? lines.join("\n") : raw;
+    if (lines.length) return lines.join("\n");
+    return classBlocks(raw).join("\n");
   }
   if (tool === "due_this_week") {
     const items = dueItems(raw);

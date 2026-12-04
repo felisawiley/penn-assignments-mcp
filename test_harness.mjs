@@ -125,6 +125,18 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     ].join("\n"),
   );
   assert.doesNotMatch(taught, /Module|announcement|Welcome/);
+  const withModules = [
+    "BAN_EAS-5460-001 202630 EENT II [] - taught by Jeffrey Babin, Ashley Dailey, Alex Zhao",
+    " Modules:",
+    "  - Week 1 (published)",
+    "  - Week 2 (unpublished)",
+    " Recent announcements:",
+    "  - Hello class",
+  ].join("\n");
+  const classes = formatAnswer("canvas", withModules, "Who is teaching?");
+  assert.equal(classes, "5460 EENT II taught by: Jeffrey Babin, Ashley Dailey, Alex Zhao");
+  assert.doesNotMatch(classes, /Week|Modules|published|Hello/);
+  assert.match(formatAnswer("canvas", withModules, "What modules are posted?"), /Week 1/);
 
   const week = [
     "This week (Mon Dec 7 – Sun Dec 13 (EST)):",
