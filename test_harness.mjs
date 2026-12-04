@@ -108,13 +108,20 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     "  - (none)",
     " Recent announcements:",
     "  - (none)",
+    "",
+    "BAN_EAS-5460-001 202630 EENT II [202630] — taught by Jeffrey Babin, Ashley Dailey, Alex Zhao",
+    " Modules:",
+    "  - Week 1 (published)",
+    " Recent announcements:",
+    "  - (none)",
   ].join("\n");
   const taught = formatAnswer("canvas", canvas);
   assert.equal(
     taught,
     [
-      "CIS 7000-003 202630 Health, Health Systems and Technology — taught by Kevin Johnson",
-      "Studio Seminar 202630 — taught by Ada Lovelace",
+      "7000 Health, Health Systems and Technology taught by: Kevin Johnson",
+      "Studio Seminar taught by: Ada Lovelace",
+      "5460 EENT II taught by: Jeffrey Babin, Ashley Dailey, Alex Zhao",
     ].join("\n"),
   );
   assert.doesNotMatch(taught, /Module|announcement|Welcome/);

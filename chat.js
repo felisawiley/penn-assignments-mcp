@@ -150,9 +150,15 @@ function leaveUnchanged(text) {
 }
 
 function taughtLine(name, term, teacher) {
-  const code = name.match(/^([A-Za-z]{2,5}\s*\d{3,4}(?:-\d{1,3})?)\s+(.+)$/);
-  if (code) return `${code[1]} ${term} ${code[2]} — taught by ${teacher}`;
-  return `${name} ${term} — taught by ${teacher}`;
+  const number = name.match(/\b(\d{3,4})\b/);
+  let title = name.trim().replace(/^(?:[A-Za-z]{2,5}_)*[A-Za-z]{2,5}[\s-]*\d{3,4}(?:-\d{1,3})?\s+/, "");
+  if (term) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    title = title.replace(new RegExp(`^${escaped}\\s+`), "");
+  }
+  title = title.replace(/^\d{5,6}\s+/, "").trim();
+  const head = [number ? number[1] : "", title].filter(Boolean).join(" ");
+  return `${head} taught by: ${teacher}`;
 }
 
 function courseLines(text) {
