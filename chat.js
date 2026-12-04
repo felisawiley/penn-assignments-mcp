@@ -197,6 +197,10 @@ function shortDueLine(item) {
   return `${item.number}: ${item.name} — due ${item.due}${status}`;
 }
 
+function heavyWeekLine(item) {
+  return `${item.number}: ${item.name} due ${item.due}`;
+}
+
 function thisWeekText(text) {
   const start = text.search(/This week \(/);
   if (start === -1) return text;
@@ -227,7 +231,7 @@ export function formatAnswer(tool, text) {
   if (tool === "academic_week") {
     const items = dueItems(thisWeekText(raw));
     if (!items.length) return "No.";
-    return ["Yes you have:", ...items.map(shortDueLine)].join("\n");
+    return ["Yes you have:", ...items.map(heavyWeekLine)].join("\n");
   }
   if (tool === "priorities") {
     const items = dueItems(soonestText(raw));

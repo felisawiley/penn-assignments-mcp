@@ -135,8 +135,8 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     formatAnswer("academic_week", week),
     [
       "Yes you have:",
-      "7000: Reading response — due Sun Dec 13, 11:59 PM",
-      "1100: Problem set — due Mon Dec 7, 9:00 AM",
+      "7000: Reading response due Sun Dec 13, 11:59 PM",
+      "1100: Problem set due Mon Dec 7, 9:00 AM",
     ].join("\n"),
   );
   const dueWeek = [
@@ -160,6 +160,13 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     ].join("\n"),
   );
   assert.equal(formatAnswer("due_this_week", "Nothing due the week of Mon Nov 30 – Sun Dec 6 (EST)."), "No.");
+  assert.equal(
+    formatAnswer(
+      "academic_week",
+      "This week (Mon Nov 30 – Sun Dec 6 (EST)):\n- [BAN_ESE-5430-001 202630] Final Project Slides — due Mon Nov 30, 3:30 PM (100 pts) · submitted\n  https://canvas.upenn.edu/courses/1950316/assignments/15066417",
+    ),
+    "Yes you have:\n5430: Final Project Slides due Mon Nov 30, 3:30 PM",
+  );
   assert.equal(
     formatAnswer("academic_week", "This week (Mon Dec 7 – Sun Dec 13 (EST)):\n  Nothing due.\n\nComing next week:\n- [CIS 7000] Exam — due Fri Dec 18, 11:59 PM"),
     "No.",
