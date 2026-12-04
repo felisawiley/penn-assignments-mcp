@@ -189,10 +189,10 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     [
       "Yes you have:",
       "",
-      "Sunday, Dec 13th",
+      "Sunday, Dec 13th — 1 due",
       "7000: Reading response due @ 11:59p",
       "",
-      "Monday, Dec 7th",
+      "Monday, Dec 7th — 1 due",
       "1100: Problem set due @ 9:00a",
     ].join("\n"),
   );
@@ -236,7 +236,7 @@ test("canvas, the week, and what is first stay short and use only the tool text"
       "academic_week",
       "This week (Mon Nov 30 – Sun Dec 6 (EST)):\n- [BAN_ESE-5430-001 202630] Final Project Slides — due Mon Nov 30, 3:30 PM (100 pts) · submitted\n  https://canvas.upenn.edu/courses/1950316/assignments/15066417",
     ),
-    ["Yes you have:", "", "Monday, Nov 30th", "5430: Final Project Slides due @ 3:30p"].join("\n"),
+    ["Yes you have:", "", "Monday, Nov 30th — 1 due", "5430: Final Project Slides due @ 3:30p"].join("\n"),
   );
   const heavyDays = formatAnswer(
     "academic_week",
@@ -257,10 +257,10 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     [
       "Yes you have:",
       "",
-      "Monday, Nov 30th",
+      "Monday, Nov 30th — 1 due",
       "5430: Final Project Slides due @ 3:30p",
       "",
-      "Tuesday, Dec 1st",
+      "Tuesday, Dec 1st — 4 due",
       "5460: 14-2 Final 5-page Executive Summary and Appendices due @ 9:00a",
       "5460: 14-3. Annotated Financial Model due @ 9:00a",
       "5460: 14-4. Final Peer Evaluations due @ 9:00a",

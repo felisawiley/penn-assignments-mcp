@@ -218,7 +218,7 @@ function courseNumber(course) {
 
 function dueItems(text) {
   const items = [];
-  const re = /^- \[([^\]]+)\] (.+?) — due (.+)$/gm;
+  const re = /^- \[([^\]]+)\] (.+?) [—–-] due (.+)$/gm;
   const statusRe = new RegExp(`^${STATUS_NOTE}(?:, ${STATUS_NOTE})*$`);
   let match;
   while ((match = re.exec(text))) {
@@ -263,9 +263,14 @@ const WEEKDAY_NAMES = {
 };
 
 function dueStamp(due) {
-  const match = String(due).match(/^([A-Za-z]{3}) ([A-Za-z]{3}) (\d{1,2}), (\d{1,2}):(\d{2}) ([AP]M)$/);
+  const match = String(due).match(/([A-Za-z]{3})\s+([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{1,2}):(\d{2})\s*([AP]M)/i);
   if (!match) return null;
-  const [, weekday, month, day, hour, minute, ampm] = match;
+  const weekday = match[1][0].toUpperCase() + match[1].slice(1).toLowerCase();
+  const month = match[2][0].toUpperCase() + match[2].slice(1).toLowerCase();
+  const day = match[3];
+  const hour = match[4];
+  const minute = match[5];
+  const ampm = match[6].toUpperCase();
   return {
     key: `${weekday} ${month} ${Number(day)}`,
     heading: `${WEEKDAY_NAMES[weekday] || weekday}, ${month} ${dayOrdinal(day)}`,
@@ -292,7 +297,10 @@ function heavyByDay(items) {
     group.lines.push(`${item.number}: ${item.name} due @ ${stamp.clock}`);
   }
   const parts = ["Yes you have:"];
-  for (const group of groups) parts.push("", group.heading, ...group.lines);
+  for (const group of groups) {
+    const count = group.lines.length;
+    parts.push("", `${group.heading} — ${count} due`, ...group.lines);
+  }
   if (loose.length) parts.push("", ...loose);
   return parts.join("\n");
 }
