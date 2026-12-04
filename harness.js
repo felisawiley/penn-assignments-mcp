@@ -4,6 +4,7 @@ import {
   MCP_HTTP,
   OUTSIDE_MARKER,
   PROTOCOL,
+  formatAnswer,
   parseRpc,
   redirectUri,
   routeMessage,
@@ -328,7 +329,7 @@ async function ask(text) {
     const token = await accessToken();
     const reply = await callTool(route.tool, route.args, token);
     waiting.remove();
-    append("server", reply, toolLabel(route));
+    append("server", formatAnswer(route.tool, reply), toolLabel(route));
     pendingOutside = route.tool === "priorities" && reply.includes(OUTSIDE_MARKER);
     if (route.tool === "user_status") status.textContent = reply;
   } catch (error) {

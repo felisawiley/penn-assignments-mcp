@@ -177,19 +177,20 @@ button,
 
 .tools-control {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  gap: 0.4rem;
   margin-top: 0.25rem;
 }
 
 .alert-icon {
-  width: 1.15rem;
-  height: 1.15rem;
-  flex: none;
-  margin-right: -1.7rem;
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  max-width: 16px;
+  max-height: 16px;
+  flex: 0 0 16px;
 }
 
 #tools {
@@ -199,7 +200,7 @@ button,
   background: var(--chalk);
   border: 1px solid var(--grey);
   border-radius: 999px;
-  padding: 0.45rem 1.6rem 0.45rem 2rem;
+  padding: 0.45rem 0.9rem;
   cursor: pointer;
 }
 

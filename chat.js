@@ -143,6 +143,75 @@ export function parseRpc(text) {
   return last;
 }
 
+function leaveUnchanged(text) {
+  const trimmed = String(text || "").trim();
+  if (!trimmed) return true;
+  return /guest|sign in to see|unauthorized|belongs to|signed in as/i.test(trimmed) && !/taught by/.test(trimmed);
+}
+
+function taughtLine(name, term, teacher) {
+  const code = name.match(/^([A-Za-z]{2,5}\s*\d{3,4}(?:-\d{1,3})?)\s+(.+)$/);
+  if (code) return `${code[1]} ${term} ${code[2]} — taught by ${teacher}`;
+  return `${name} ${term} — taught by ${teacher}`;
+}
+
+function courseLines(text) {
+  const lines = [];
+  const re = /^(.+?) \[([^\]]+)\] — taught by (.+)$/gm;
+  let match;
+  while ((match = re.exec(text))) {
+    lines.push(taughtLine(match[1].trim(), match[2].trim(), match[3].trim()));
+  }
+  return lines;
+}
+
+function dueItems(text) {
+  const items = [];
+  const re = /^- \[([^\]]+)\] (.+?) — due (.+)$/gm;
+  let match;
+  while ((match = re.exec(text))) {
+    const due = match[3].split(" · ")[0].replace(/\s*\([^)]*pts\)\s*$/i, "").trim();
+    items.push({ course: match[1].trim(), name: match[2].trim(), due });
+  }
+  return items;
+}
+
+function thisWeekText(text) {
+  const start = text.search(/This week \(/);
+  if (start === -1) return text;
+  const next = text.slice(start).search(/\nComing next week/);
+  return next === -1 ? text.slice(start) : text.slice(start, start + next);
+}
+
+function soonestText(text) {
+  const start = text.search(/Due soonest/);
+  if (start === -1) return "";
+  const rest = text.slice(start);
+  const end = rest.search(/\nMost points still open:/);
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+export function formatAnswer(tool, text) {
+  const raw = String(text || "");
+  if (leaveUnchanged(raw)) return raw;
+  if (tool === "canvas") {
+    const lines = courseLines(raw);
+    return lines.length ? lines.join("\n") : raw;
+  }
+  if (tool === "academic_week") {
+    const items = dueItems(thisWeekText(raw));
+    if (!items.length) return "No.";
+    return ["Yes you have:", ...items.map((item) => `${item.name}, ${item.course}, due ${item.due}`)].join("\n");
+  }
+  if (tool === "priorities") {
+    const items = dueItems(soonestText(raw));
+    if (!items.length) return "No.";
+    const first = items[0];
+    return `${first.name}, ${first.course}, first because it is due soonest (${first.due})`;
+  }
+  return raw;
+}
+
 export function toolResultText(rpc) {
   if (!rpc) return "The server returned an empty response.";
   if (rpc.error) return rpc.error.message || "The server returned an error.";
