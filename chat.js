@@ -323,14 +323,12 @@ function dayOrdinal(day) {
 }
 
 function firstLine(item) {
-  const title = item.name ? `${item.number}: ${item.name}` : item.number;
+  const name = item.name || item.number;
   const match = String(item.due).match(/([A-Za-z]{3})\s+([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{1,2}:\d{2})\s*([AP]M)/i);
-  if (!match) return `do ${title} first because it is due soonest (${item.due})`;
-  const weekday = match[1][0].toUpperCase() + match[1].slice(1, 3).toLowerCase();
-  const month = match[2][0].toUpperCase() + match[2].slice(1, 3).toLowerCase();
-  const day = match[3];
-  const time = `${match[4]} ${match[5].toUpperCase()}`;
-  return `For ${month} ${dayOrdinal(day)}, do ${title} first because it is due soonest (${weekday} ${month} ${Number(day)}, ${time})`;
+  const when = match
+    ? `${match[1][0].toUpperCase() + match[1].slice(1, 3).toLowerCase()} ${match[2][0].toUpperCase() + match[2].slice(1, 3).toLowerCase()} ${Number(match[3])}, ${match[4]} ${match[5].toUpperCase()}`
+    : item.due;
+  return `for ${item.number}, do ${name} because it's due the sooner (${when})`;
 }
 
 function thisWeekText(text) {

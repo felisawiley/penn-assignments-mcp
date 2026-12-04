@@ -9,7 +9,7 @@ import {
   redirectUri,
   routeMessage,
   toolResultText,
-} from "./chat.js?v=10";
+} from "./chat.js?v=11";
 
 const SESSION_KEY = "assignment-mcp.session";
 const OAUTH_KEY = "assignment-mcp.oauth";
