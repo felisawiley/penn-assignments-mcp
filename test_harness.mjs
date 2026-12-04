@@ -340,6 +340,7 @@ test("an asked suggestion drops out and the others stay", () => {
   const left = options.filter((option) => !isAskedQuestion(option, "What's due this week?"));
   assert.deepEqual(left.map((option) => option.label), ["Is the week heavy?", "Who am I?"]);
   const page = fs.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(page, /class="label">Sample Prompts<\/p>\s*<div class="suggestions">/);
   assert.ok(page.indexOf('class="suggestions"') < page.indexOf('id="log"'));
   assert.ok(page.indexOf('id="log"') < page.indexOf('id="composer"'));
   assert.equal(page.includes("Who am I?"), false);
