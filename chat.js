@@ -218,17 +218,24 @@ function courseNumber(course) {
 
 function dueItems(text) {
   const items = [];
-  const re = /^- \[([^\]]+)\] (.+?) [—–-] due (.+)$/gm;
   const statusRe = new RegExp(`^${STATUS_NOTE}(?:, ${STATUS_NOTE})*$`);
-  let match;
-  while ((match = re.exec(text))) {
-    const [when, ...extras] = match[3].split(" · ");
+  const lines = String(text || "").replace(/\u00a0/g, " ").replace(/\r/g, "").split("\n");
+  for (const line of lines) {
+    const match = line.match(/^\s*[-*•]\s+\[([^\]]+)\]\s+(.+)$/);
+    if (!match) continue;
+    const rest = match[2];
+    const dueAt = rest.toLowerCase().lastIndexOf(" due ");
+    if (dueAt === -1) continue;
+    const name = rest.slice(0, dueAt).replace(/\s*[—–―−-]+\s*$/u, "").trim();
+    const after = rest.slice(dueAt + 5).trim();
+    const [when, ...extras] = after.split(" · ");
     const due = when.replace(/\s*\([^)]*pts\)\s*$/i, "").trim();
     const status = extras.map((part) => part.trim()).filter((part) => statusRe.test(part)).join(", ");
+    if (!name || !due) continue;
     items.push({
       course: match[1].trim(),
       number: courseNumber(match[1].trim()),
-      name: match[2].trim(),
+      name,
       due,
       status,
     });
@@ -317,9 +324,12 @@ function dayOrdinal(day) {
 
 function firstLine(item) {
   const title = item.name ? `${item.number}: ${item.name}` : item.number;
-  const match = item.due.match(/^([A-Za-z]{3}) ([A-Za-z]{3}) (\d{1,2}), (\d{1,2}:\d{2} [AP]M)$/);
+  const match = String(item.due).match(/([A-Za-z]{3})\s+([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{1,2}:\d{2})\s*([AP]M)/i);
   if (!match) return `do ${title} first because it is due soonest (${item.due})`;
-  const [, weekday, month, day, time] = match;
+  const weekday = match[1][0].toUpperCase() + match[1].slice(1, 3).toLowerCase();
+  const month = match[2][0].toUpperCase() + match[2].slice(1, 3).toLowerCase();
+  const day = match[3];
+  const time = `${match[4]} ${match[5].toUpperCase()}`;
   return `For ${month} ${dayOrdinal(day)}, do ${title} first because it is due soonest (${weekday} ${month} ${Number(day)}, ${time})`;
 }
 
@@ -361,9 +371,13 @@ export function formatAnswer(tool, text, question = "") {
     return heavyByDay(items);
   }
   if (tool === "priorities") {
-    const items = dueItems(soonestText(raw));
-    if (!items.length) return "No.";
-    return firstLine(items[0]);
+    const section = soonestText(raw);
+    const items = dueItems(section);
+    if (items.length) return firstLine(items[0]);
+    const anywhere = dueItems(raw);
+    if (anywhere.length) return firstLine(anywhere[0]);
+    if (/Nothing open/i.test(raw)) return "Nothing is still open.";
+    return raw;
   }
   return raw;
 }

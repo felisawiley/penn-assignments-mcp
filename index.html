@@ -67,14 +67,13 @@
         </div>
       </div>
       <p id="status">Not signed in. Coursework requires sign-in. Guests get unauthorized.</p>
+      <main id="log" aria-live="polite"></main>
       <div class="suggestions">
         <button type="button" data-ask="What's due this week?">What's due this week?</button>
         <button type="button" data-ask="Is the week heavy?">Is the week heavy?</button>
         <button type="button" data-ask="What should I do first?">What should I do first?</button>
         <button type="button" data-ask="Who is teaching?">Who is teaching?</button>
-        <button type="button" data-ask="Who am I signed in as?">Who am I?</button>
       </div>
-      <main id="log" aria-live="polite"></main>
       <form id="composer">
         <label for="msg">Ask</label>
         <textarea id="msg" rows="2" required placeholder="What's due this week?"></textarea>
@@ -82,6 +81,6 @@
       </form>
     </section>
   </div>
-  <script type="module" src="harness.js?v=5"></script>
+  <script type="module" src="harness.js?v=6"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ import {
   isAskedQuestion,
   routeMessage,
   toolResultText,
-} from "./chat.js?v=5";
+} from "./chat.js?v=6";
 
 const SESSION_KEY = "assignment-mcp.session";
 const OAUTH_KEY = "assignment-mcp.oauth";
@@ -19,6 +19,7 @@ const CALL_TIMEOUT_MS = 70000;
 const suggestions = document.querySelector(".suggestions");
 const log = document.querySelector("#log");
 const form = document.querySelector("#composer");
+const ASKED_KEY = "assignment-mcp.asked";
 const box = document.querySelector("#msg");
 const status = document.querySelector("#status");
 const signIn = document.querySelector("#signin");
@@ -314,12 +315,23 @@ function toolLabel(route) {
   return bits.join(" · ");
 }
 
+function askedQuestions() {
+  const saved = readJson(ASKED_KEY);
+  return Array.isArray(saved) ? saved.filter((item) => typeof item === "string") : [];
+}
+
 function hideAsked(text) {
   if (!suggestions) return;
-  for (const button of suggestions.querySelectorAll("[data-ask]")) {
-    if (isAskedQuestion({ ask: button.dataset.ask, label: button.textContent }, text)) button.hidden = true;
+  const asked = askedQuestions();
+  if (text) {
+    asked.push(text);
+    writeJson(ASKED_KEY, asked);
   }
-  if (!suggestions.querySelector("[data-ask]:not([hidden])")) suggestions.hidden = true;
+  for (const button of [...suggestions.querySelectorAll("[data-ask]")]) {
+    const option = { ask: button.dataset.ask, label: button.textContent };
+    if (asked.some((item) => isAskedQuestion(option, item))) button.remove();
+  }
+  suggestions.hidden = !suggestions.querySelector("[data-ask]");
 }
 
 async function ask(text) {
@@ -385,6 +397,7 @@ for (const button of document.querySelectorAll("[data-ask]")) {
   button.addEventListener("click", () => ask(button.dataset.ask));
 }
 
+hideAsked();
 paintStatus();
 const params = new URLSearchParams(location.search);
 if (params.has("code")) finishSignIn(params);

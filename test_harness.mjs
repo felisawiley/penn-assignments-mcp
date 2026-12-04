@@ -311,7 +311,14 @@ test("canvas, the week, and what is first stay short and use only the tool text"
   }
   assert.equal(
     formatAnswer("priorities", "Due soonest (same day: more points first):\n  Nothing open."),
-    "No.",
+    "Nothing is still open.",
+  );
+  assert.equal(
+    formatAnswer(
+      "priorities",
+      "Due soonest (same day: more points first):\n- [BAN_EAS-5450-001 202630] Memo\u00a0—\u00a0due Tue Jan 20, 8:30 AM (10 pts)",
+    ),
+    "For Jan 20th, do 5450: Memo first because it is due soonest (Tue Jan 20, 8:30 AM)",
   );
   assert.equal(
     formatAnswer("canvas", "You're a guest. This coursework isn't a shared commons — sign in to see it."),
@@ -331,6 +338,10 @@ test("an asked suggestion drops out and the others stay", () => {
   assert.equal(isAskedQuestion(options[2], "Who am I?"), true);
   const left = options.filter((option) => !isAskedQuestion(option, "What's due this week?"));
   assert.deepEqual(left.map((option) => option.label), ["Is the week heavy?", "Who am I?"]);
+  const page = fs.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.ok(page.indexOf('id="log"') < page.indexOf('class="suggestions"'));
+  assert.ok(page.indexOf('class="suggestions"') < page.indexOf('id="composer"'));
+  assert.equal(page.includes("Who am I?"), false);
 });
 
 test("the published site has no secrets or quiz content", () => {
