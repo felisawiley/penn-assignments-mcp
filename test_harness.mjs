@@ -154,8 +154,12 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     formatAnswer("academic_week", week),
     [
       "Yes you have:",
-      "7000: Reading response due Sun Dec 13, 11:59 PM",
-      "1100: Problem set due Mon Dec 7, 9:00 AM",
+      "",
+      "Sunday, Dec 13th",
+      "7000: Reading response due @ 11:59p",
+      "",
+      "Monday, Dec 7th",
+      "1100: Problem set due @ 9:00a",
     ].join("\n"),
   );
   const dueWeek = [
@@ -198,8 +202,38 @@ test("canvas, the week, and what is first stay short and use only the tool text"
       "academic_week",
       "This week (Mon Nov 30 – Sun Dec 6 (EST)):\n- [BAN_ESE-5430-001 202630] Final Project Slides — due Mon Nov 30, 3:30 PM (100 pts) · submitted\n  https://canvas.upenn.edu/courses/1950316/assignments/15066417",
     ),
-    "Yes you have:\n5430: Final Project Slides due Mon Nov 30, 3:30 PM",
+    ["Yes you have:", "", "Monday, Nov 30th", "5430: Final Project Slides due @ 3:30p"].join("\n"),
   );
+  const heavyDays = formatAnswer(
+    "academic_week",
+    [
+      "This week (Mon Nov 30 – Sun Dec 6 (EST)):",
+      "- [BAN_ESE-5430-001 202630] Final Project Slides — due Mon Nov 30, 3:30 PM (100 pts) · submitted",
+      "- [BAN_EAS-5460-001 202630] 14-2 Final 5-page Executive Summary and Appendices — due Tue Dec 1, 9:00 AM",
+      "- [BAN_EAS-5460-001 202630] 14-3. Annotated Financial Model — due Tue Dec 1, 9:00 AM",
+      "- [BAN_EAS-5460-001 202630] 14-4. Final Peer Evaluations — due Tue Dec 1, 9:00 AM",
+      "- [BAN_EAS-5460-001 202630] 14-1 Final Presentation — due Tue Dec 1, 12:00 PM",
+      "",
+      "Coming next week (Mon Dec 7 – Sun Dec 13 (EST)):",
+      "- [CIS 7000] Exam — due Fri Dec 11, 11:59 PM",
+    ].join("\n"),
+  );
+  assert.equal(
+    heavyDays,
+    [
+      "Yes you have:",
+      "",
+      "Monday, Nov 30th",
+      "5430: Final Project Slides due @ 3:30p",
+      "",
+      "Tuesday, Dec 1st",
+      "5460: 14-2 Final 5-page Executive Summary and Appendices due @ 9:00a",
+      "5460: 14-3. Annotated Financial Model due @ 9:00a",
+      "5460: 14-4. Final Peer Evaluations due @ 9:00a",
+      "5460: 14-1 Final Presentation due @ 12:00p",
+    ].join("\n"),
+  );
+  assert.doesNotMatch(heavyDays, /Exam|Dec 11/);
   assert.equal(
     formatAnswer("academic_week", "This week (Mon Dec 7 – Sun Dec 13 (EST)):\n  Nothing due.\n\nComing next week:\n- [CIS 7000] Exam — due Fri Dec 18, 11:59 PM"),
     "No.",

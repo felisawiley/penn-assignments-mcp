@@ -228,8 +228,49 @@ function weekHierarchy(items) {
   return sections.join("\n\n");
 }
 
-function heavyWeekLine(item) {
-  return `${item.number}: ${item.name} due ${item.due}`;
+const WEEKDAY_NAMES = {
+  Mon: "Monday",
+  Tue: "Tuesday",
+  Wed: "Wednesday",
+  Thu: "Thursday",
+  Fri: "Friday",
+  Sat: "Saturday",
+  Sun: "Sunday",
+};
+
+function dueStamp(due) {
+  const match = String(due).match(/^([A-Za-z]{3}) ([A-Za-z]{3}) (\d{1,2}), (\d{1,2}):(\d{2}) ([AP]M)$/);
+  if (!match) return null;
+  const [, weekday, month, day, hour, minute, ampm] = match;
+  return {
+    key: `${weekday} ${month} ${Number(day)}`,
+    heading: `${WEEKDAY_NAMES[weekday] || weekday}, ${month} ${dayOrdinal(day)}`,
+    clock: `${Number(hour)}:${minute}${ampm[0].toLowerCase()}`,
+  };
+}
+
+function heavyByDay(items) {
+  const groups = [];
+  const seen = new Map();
+  const loose = [];
+  for (const item of items) {
+    const stamp = dueStamp(item.due);
+    if (!stamp) {
+      loose.push(`${item.number}: ${item.name} due ${item.due}`);
+      continue;
+    }
+    let group = seen.get(stamp.key);
+    if (!group) {
+      group = { heading: stamp.heading, lines: [] };
+      seen.set(stamp.key, group);
+      groups.push(group);
+    }
+    group.lines.push(`${item.number}: ${item.name} due @ ${stamp.clock}`);
+  }
+  const parts = ["Yes you have:"];
+  for (const group of groups) parts.push("", group.heading, ...group.lines);
+  if (loose.length) parts.push("", ...loose);
+  return parts.join("\n");
 }
 
 function dayOrdinal(day) {
@@ -283,7 +324,7 @@ export function formatAnswer(tool, text, question = "") {
   if (tool === "academic_week") {
     const items = dueItems(thisWeekText(raw));
     if (!items.length) return "No.";
-    return ["Yes you have:", ...items.map(heavyWeekLine)].join("\n");
+    return heavyByDay(items);
   }
   if (tool === "priorities") {
     const items = dueItems(soonestText(raw));
