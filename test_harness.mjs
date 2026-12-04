@@ -135,10 +135,31 @@ test("canvas, the week, and what is first stay short and use only the tool text"
     formatAnswer("academic_week", week),
     [
       "Yes you have:",
-      "Reading response, CIS 7000, due Sun Dec 13, 11:59 PM",
-      "Problem set, MEAM 1100, due Mon Dec 7, 9:00 AM",
+      "7000: Reading response — due Sun Dec 13, 11:59 PM",
+      "1100: Problem set — due Mon Dec 7, 9:00 AM",
     ].join("\n"),
   );
+  const dueWeek = [
+    "Week of Mon Nov 30 – Sun Dec 6 (EST):",
+    "- [BAN_ESE-5430-001 202630] Final Project Slides — due Mon Nov 30, 3:30 PM (100 pts) · submitted",
+    "  https://canvas.upenn.edu/courses/1950316/assignments/15066417",
+    "- [BAN_CIS-7000-003 202630] Final Project Submission — due Wed Dec 2, 8:00 AM (100 pts) · missing",
+    "  https://canvas.upenn.edu/courses/1946882/assignments/14812937",
+    "- [BAN_CIT-5930-001 202630] FINAL_PROJECT - Part 1 — due Wed Dec 2, 11:59 PM (30 pts)",
+    "  https://canvas.upenn.edu/courses/1950179/assignments/15049877",
+    "- [BAN_EAS-5460-001 202630] 14-1 Final Presentation — due Tue Dec 1, 12:00 PM (50 pts) · submitted, late",
+    "  https://canvas.upenn.edu/courses/1935078/assignments/14701466",
+  ].join("\n");
+  assert.equal(
+    formatAnswer("due_this_week", dueWeek),
+    [
+      "5430: Final Project Slides — due Mon Nov 30, 3:30 PM [submitted]",
+      "7000: Final Project Submission — due Wed Dec 2, 8:00 AM [missing]",
+      "5930: FINAL_PROJECT - Part 1 — due Wed Dec 2, 11:59 PM",
+      "5460: 14-1 Final Presentation — due Tue Dec 1, 12:00 PM [submitted, late]",
+    ].join("\n"),
+  );
+  assert.equal(formatAnswer("due_this_week", "Nothing due the week of Mon Nov 30 – Sun Dec 6 (EST)."), "No.");
   assert.equal(
     formatAnswer("academic_week", "This week (Mon Dec 7 – Sun Dec 13 (EST)):\n  Nothing due.\n\nComing next week:\n- [CIS 7000] Exam — due Fri Dec 18, 11:59 PM"),
     "No.",
@@ -157,7 +178,7 @@ test("canvas, the week, and what is first stay short and use only the tool text"
   ].join("\n");
   assert.equal(
     formatAnswer("priorities", first),
-    "Reading response, CIS 7000, first because it is due soonest (Sun Dec 13, 11:59 PM)",
+    "7000: Reading response — due Sun Dec 13, 11:59 PM, first because it is due soonest",
   );
   assert.equal(
     formatAnswer("priorities", "Due soonest (same day: more points first):\n  Nothing open."),

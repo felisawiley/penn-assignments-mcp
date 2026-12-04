@@ -165,15 +165,36 @@ function courseLines(text) {
   return lines;
 }
 
+const STATUS_NOTE = "(?:submitted|graded|pending review|excused|missing|late)";
+
+function courseNumber(course) {
+  const match = course.match(/\b(\d{3,4})\b/);
+  return match ? match[1] : course;
+}
+
 function dueItems(text) {
   const items = [];
   const re = /^- \[([^\]]+)\] (.+?) — due (.+)$/gm;
+  const statusRe = new RegExp(`^${STATUS_NOTE}(?:, ${STATUS_NOTE})*$`);
   let match;
   while ((match = re.exec(text))) {
-    const due = match[3].split(" · ")[0].replace(/\s*\([^)]*pts\)\s*$/i, "").trim();
-    items.push({ course: match[1].trim(), name: match[2].trim(), due });
+    const [when, ...extras] = match[3].split(" · ");
+    const due = when.replace(/\s*\([^)]*pts\)\s*$/i, "").trim();
+    const status = extras.map((part) => part.trim()).filter((part) => statusRe.test(part)).join(", ");
+    items.push({
+      course: match[1].trim(),
+      number: courseNumber(match[1].trim()),
+      name: match[2].trim(),
+      due,
+      status,
+    });
   }
   return items;
+}
+
+function shortDueLine(item) {
+  const status = item.status ? ` [${item.status}]` : "";
+  return `${item.number}: ${item.name} — due ${item.due}${status}`;
 }
 
 function thisWeekText(text) {
@@ -198,16 +219,20 @@ export function formatAnswer(tool, text) {
     const lines = courseLines(raw);
     return lines.length ? lines.join("\n") : raw;
   }
+  if (tool === "due_this_week") {
+    const items = dueItems(raw);
+    if (!items.length) return /Nothing due/i.test(raw) ? "No." : raw;
+    return items.map(shortDueLine).join("\n");
+  }
   if (tool === "academic_week") {
     const items = dueItems(thisWeekText(raw));
     if (!items.length) return "No.";
-    return ["Yes you have:", ...items.map((item) => `${item.name}, ${item.course}, due ${item.due}`)].join("\n");
+    return ["Yes you have:", ...items.map(shortDueLine)].join("\n");
   }
   if (tool === "priorities") {
     const items = dueItems(soonestText(raw));
     if (!items.length) return "No.";
-    const first = items[0];
-    return `${first.name}, ${first.course}, first because it is due soonest (${first.due})`;
+    return `${shortDueLine(items[0])}, first because it is due soonest`;
   }
   return raw;
 }
