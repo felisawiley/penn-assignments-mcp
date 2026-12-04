@@ -346,6 +346,10 @@ test("an asked suggestion drops out and the others stay", () => {
   assert.match(page, /id="signin"[^>]*>Sign in</);
   assert.match(page, /id="signout"[^>]*>Signed in</);
   assert.equal(page.includes('id="status"'), false);
+  assert.match(page, /rel="icon" href="favicon\.svg"/);
+  const icon = fs.readFileSync(new URL("./favicon.svg", import.meta.url), "utf8");
+  assert.match(icon, /#1B2A41/);
+  assert.match(icon, /#E08D56/);
   const harness = fs.readFileSync(new URL("./harness.js", import.meta.url), "utf8");
   assert.equal(harness.includes("Who am I"), false);
 });
